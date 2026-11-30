@@ -1,0 +1,68 @@
+:root{
+  --bg:#070418; --ink:#f3eeff; --muted:#b9aee0; --line:rgba(190,170,255,.25);
+  --card:rgba(20,12,52,.66); --accent:#c58bff; --accent2:#8ec5ff; --gold:#ffe9a8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Quicksand",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+
+.title{position:fixed;top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;
+  opacity:0;transform:translateY(-8px);transition:opacity 1.6s ease, transform 1.6s ease}
+.title.show{opacity:1;transform:none}
+.eyebrow{margin:0;font:500 clamp(.62rem,1.6vw,.8rem) "Cinzel",serif;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}
+h1{margin:4px 0 0;font:700 clamp(1.3rem,4.6vw,2.4rem) "Cinzel",serif;letter-spacing:.14em;
+  background:linear-gradient(90deg,#fff3c4,#f7b8ff,#8ec5ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(197,139,255,.45))}
+
+.caption{position:fixed;left:0;right:0;bottom:16vh;margin:0;padding:0 24px;text-align:center;pointer-events:none;
+  font:italic 500 clamp(1rem,2.6vw,1.5rem) "Cinzel",serif;letter-spacing:.12em;color:#efe6ff;text-shadow:0 0 24px rgba(197,139,255,.7);
+  opacity:0;transition:opacity 1.4s ease}
+.caption.show{opacity:.92}
+
+.hint{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));margin:0;text-align:center;pointer-events:none;
+  font:600 .8rem "Quicksand",sans-serif;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);
+  opacity:0;transition:opacity 1.2s ease}
+.hint.show{opacity:.9;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+
+.ghost{position:fixed;z-index:5;cursor:pointer;font:600 .85rem "Quicksand",sans-serif;color:var(--ink);letter-spacing:.06em;
+  padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(20,12,52,.45);backdrop-filter:blur(8px);
+  transition:background .2s, border-color .2s, opacity .6s}
+.ghost:hover{background:rgba(60,34,120,.55);border-color:rgba(197,139,255,.6)}
+.top-right{top:max(16px,env(safe-area-inset-top));right:16px}
+.top-left{top:max(16px,env(safe-area-inset-top));left:16px}
+.ghost[hidden]{display:none}
+
+.card{position:fixed;z-index:6;right:26px;top:50%;width:min(360px,calc(100vw - 32px));
+  padding:22px 24px 24px;border-radius:22px;background:var(--card);border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 60px rgba(120,70,220,.28);
+  opacity:0;pointer-events:none;transform:translate(24px,-50%);transition:opacity .5s ease, transform .5s ease}
+.card.open{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+.card .x{position:absolute;top:8px;right:12px;border:0;background:none;color:var(--muted);font-size:1.6rem;cursor:pointer;line-height:1}
+.card .x:hover{color:#fff}
+.card img{display:block;width:84px;height:84px;object-fit:cover;border-radius:50%;margin:0 0 14px;
+  border:1px solid var(--line);box-shadow:0 0 28px rgba(197,139,255,.5)}
+.kind{margin:0;font:500 .7rem "Cinzel",serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.card h2{margin:4px 0 8px;font:700 1.45rem "Cinzel",serif;letter-spacing:.06em}
+.card p{line-height:1.6;color:var(--muted)}
+#cardText{margin:0 0 16px}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;text-decoration:none;font:600 .92rem "Quicksand",sans-serif;color:#14082e;padding:10px 20px;border-radius:999px;
+  background:linear-gradient(90deg,#ffe9a8,#f7b8ff 60%,#b9d8ff);box-shadow:0 0 20px rgba(197,139,255,.45);transition:transform .15s, box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(197,139,255,.75)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+@media (max-width:720px){
+  .top-left{top:calc(max(18px,env(safe-area-inset-top)) + 70px);left:50%;transform:translateX(-50%)}
+  .card{right:auto;left:50%;top:auto;bottom:max(14px,env(safe-area-inset-bottom));width:calc(100vw - 28px);
+    transform:translate(-50%,28px)}
+  .card.open{transform:translate(-50%,0)}
+  .card img{width:64px;height:64px;position:absolute;right:20px;top:18px;margin:0}
+  .caption{bottom:20vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .hint.show{animation:none}
+}

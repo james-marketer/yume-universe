@@ -1,0 +1,8 @@
+[
+ {"id":"yume","name":"Yume Sanctuary","logo":"yume","url":"https://www.facebook.com/yumesanctuarydigos","kind":"Main page","color":"#1d4ea8"},
+ {"id":"pogo","name":"Pokémon GO Digos","logo":"pokemon-go-digos.jpg","url":"https://www.facebook.com/groups/pokemongodigos","eventsUrl":"https://www.facebook.com/groups/pokemongodigos/events","kind":"Public group","color":"#1d9a6c"},
+ {"id":"dnd","name":"Dungeons & Dragons Digos","logo":"dnd-digos.jpg","url":"https://www.facebook.com/groups/1840020750517549","eventsUrl":"https://www.facebook.com/groups/1840020750517549/events","kind":"Private group","color":"#b8342f"},
+ {"id":"cosplay","name":"Digos Cosplay Guild","logo":"cosplay-guild-digos.jpg","url":"https://www.facebook.com/groups/1070149355560552","eventsUrl":"https://www.facebook.com/groups/1070149355560552/events","kind":"Public group","color":"#d8408a"},
+ {"id":"vanguard","name":"Cardfight!! Vanguard Digos","logo":"vanguard-digos.jpg","url":"https://www.facebook.com/profile.php?id=61594421705362","kind":"Page","color":"#1d4ea8"},
+ {"id":"fab","name":"Flesh and Blood Digos","logo":"flesh-and-blood-digos.jpg","url":"https://www.facebook.com/profile.php?id=61594425155221","kind":"Page","color":"#5a3b2e"}
+]
