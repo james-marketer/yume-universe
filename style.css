@@ -3,6 +3,7 @@
   --card:rgba(20,12,52,.66); --accent:#c58bff; --accent2:#8ec5ff; --gold:#ffe9a8;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}   /* author CSS like display:block must never override the hidden attribute */
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
   font-family:"Quicksand",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
