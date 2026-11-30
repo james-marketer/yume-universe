@@ -449,8 +449,9 @@ function openCard(id) {
   const d = INFO[id]; if (!d) return;
   $('#cardName').textContent = d.name; $('#cardKind').textContent = d.kind;
   const tx = $('#cardText'); tx.textContent = d.text || ''; tx.hidden = !d.text;
-  const im = $('#cardImg'); if (d.img) { im.src = d.img; im.hidden = false; } else im.hidden = true;
-  const cov = $('#cardCover'); if (d.cover) { cov.src = d.cover; cov.alt = d.name; cov.hidden = false; } else cov.hidden = true;
+  // No picture in the data = no picture element at all (no placeholder, no leftover from the previous card)
+  const im = $('#cardImg'); if (d.img) { im.src = d.img; im.hidden = false; } else { im.removeAttribute('src'); im.hidden = true; }
+  const cov = $('#cardCover'); if (d.cover) { cov.src = d.cover; cov.alt = d.name; cov.hidden = false; } else { cov.removeAttribute('src'); cov.hidden = true; }
   const fx = $('#cardFacts'); fx.textContent = '';
   (d.facts || []).forEach(([k, v]) => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = k; li.appendChild(b); li.appendChild(document.createTextNode(v)); fx.appendChild(li); });
   const ps = $('#cardParas'); ps.textContent = '';
