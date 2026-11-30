@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
   opacity:0;transform:translateY(-8px);transition:opacity 1.6s ease, transform 1.6s ease}
 .title.show{opacity:1;transform:none}
 .eyebrow{margin:0;font:500 clamp(.62rem,1.6vw,.8rem) "Cinzel",serif;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}
-h1{margin:4px 0 0;font:700 clamp(1.3rem,4.6vw,2.4rem) "Cinzel",serif;letter-spacing:.14em;
+h1{margin:4px 0 0;font:700 clamp(1.1rem,4.6vw,2.4rem) "Cinzel",serif;letter-spacing:.14em;
   background:linear-gradient(90deg,#fff3c4,#f7b8ff,#8ec5ff);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 22px rgba(197,139,255,.45))}
 
@@ -53,6 +53,27 @@ h1{margin:4px 0 0;font:700 clamp(1.3rem,4.6vw,2.4rem) "Cinzel",serif;letter-spac
 .btn:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(197,139,255,.75)}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 
+.card.post{width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(197,139,255,.5) transparent}
+.card .cover{display:block;width:100%;height:200px;object-fit:cover;object-position:center 25%;border-radius:14px;margin:6px 0 16px;
+  border:1px solid var(--line);box-shadow:0 0 30px rgba(197,139,255,.35);width:100%}
+.card .cover:not([hidden]) + #cardImg{display:none}
+.facts{list-style:none;margin:0 0 14px;padding:0;font-size:.9rem;color:var(--ink)}
+.facts li{padding:5px 0;border-bottom:1px solid var(--line)}
+.facts li:last-child{border:0}
+.facts b{display:inline-block;min-width:4.6em;margin-right:8px;font:700 .68rem "Cinzel",serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.paras p{margin:0 0 12px;font-size:.95rem}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:4px 0 18px}
+.gallery[hidden]{display:none}
+.gallery button{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;background:none;aspect-ratio:1;
+  transition:transform .2s, box-shadow .2s}
+.gallery button:hover{transform:scale(1.04);box-shadow:0 0 22px rgba(197,139,255,.55)}
+.gallery img{display:block;width:100%;height:100%;object-fit:cover;margin:0;border:0;border-radius:0;box-shadow:none}
+.lightbox{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(3,1,12,.88);
+  backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s;cursor:zoom-out}
+.lightbox.open{opacity:1;pointer-events:auto}
+.lightbox img{max-width:94vw;max-height:92vh;border-radius:14px;box-shadow:0 0 80px rgba(150,90,255,.5)}
+
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 @media (max-width:720px){
@@ -60,7 +81,9 @@ h1{margin:4px 0 0;font:700 clamp(1.3rem,4.6vw,2.4rem) "Cinzel",serif;letter-spac
   .card{right:auto;left:50%;top:auto;bottom:max(14px,env(safe-area-inset-bottom));width:calc(100vw - 28px);
     transform:translate(-50%,28px)}
   .card.open{transform:translate(-50%,0)}
-  .card img{width:64px;height:64px;position:absolute;right:20px;top:18px;margin:0}
+  .card.post{width:calc(100vw - 28px);max-height:64vh}
+  .card .cover{height:150px}
+  .card #cardImg{width:64px;height:64px;position:absolute;right:20px;top:18px;margin:0}
   .caption{bottom:20vh}
 }
 @media (prefers-reduced-motion:reduce){

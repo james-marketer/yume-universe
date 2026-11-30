@@ -17,9 +17,35 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ───────── content ───────── */
 const FB = 'https://www.facebook.com/yumesanctuarydigos';
 const INFO = {
-  yume: { name: 'Yume Sanctuary', kind: 'The home star', img: 'img/yume-logo.png',
-    text: 'A non-profit community in Digos City: a safe place to keep your dreams. Every star in this universe began here.',
+  about: { name: 'Yume Sanctuary', kind: 'The home star', img: 'img/yume-logo.png',
+    text: 'A non-profit community in Digos City: a safe place to keep your dreams. Every star in this Yumeverse began here.',
     links: [['Visit Yume on Facebook', FB]] },
+  reading: { name: 'Bringing Stories to Life', kind: 'School visit · Nov 26, 2026', cover: 'img/posts/reading-2.jpg',
+    facts: [['When', 'Thursday, November 26, 2026'], ['Where', 'Digos Central Elementary School (DCCES)'], ['What', 'National Reading Month story visit']],
+    paras: [
+      'In celebration of National Reading Month, Yume Sanctuary visited Digos Central Elementary School (DCCES) to spend a fun-filled day with the pupils. The team read books aloud, mingled with the kids, snapped plenty of photos and handed out stickers.',
+      'The visit was originally planned for just one class, but it grew: the team ended up reading to four classes. Both the kids and the adults were excited to meet the cosplayers, especially because one of them is an alumnus of the school.',
+      'Yume thanked DCCES for the invitation and for letting the team share a love of reading and cosplay with the next generation. In the comments, the school thanked Yume for sharing short stories with their little learners.'],
+    gallery: [['img/posts/reading-1.jpg', 'Cosplayers reading a picture book to seated pupils'], ['img/posts/reading-3.jpg', 'A class of pupils in red uniforms posing with the team and their stickers'], ['img/posts/reading-4.jpg', 'Pupils gathering around a cosplayer with a teal wig']],
+    links: [['See the post on Facebook', 'https://www.facebook.com/share/p/1A6ofQ7Qqt/']] },
+  avengers: { name: 'Avengers: Doomsday Screening', kind: 'Fundraiser screening · Dec 19, 2026', cover: 'img/posts/avengers-1.jpg',
+    facts: [['When', 'December 19, 2026 · 4:30 PM'], ['Where', 'Gmall of Digos Cinema'], ['Tickets', '₱340 each, with barkada bundles']],
+    paras: [
+      'Yume Sanctuary is bringing the community together to watch Avengers: Doomsday on the big screen, with perks you won’t get anywhere else. The post went up on November 20.',
+      'Every ticket includes exclusive souvenir items, photo ops with the community cosplayers and a guaranteed entry to the exclusive raffle, with a chance to win more prizes.',
+      'Rates: 1 ticket ₱340 · 5-ticket barkada bundle ₱1,530 (₱306 per head, saving ₱170) · 7-ticket bundle ₱2,026 (under ₱290 per head, saving ₱354).',
+      'Every ticket supports Yume Sanctuary’s mission to build safe spaces and future community events in Digos. Cinema seats are limited, so Yume asks everyone to tag their squad and lock in their slots before tickets sell out. To register, use the ticket link in the first comment or message the Yume page.'],
+    gallery: [['img/posts/avengers-2.jpg', 'Ticket incentives poster: souvenirs, cosplayer photo ops and a raffle entry']],
+    links: [['Get tickets', 'https://tinyurl.com/yume-doomsday-screening'], ['See the post', 'https://www.facebook.com/share/p/1Fnj4L7g6U/', 1]] },
+  cookie: { name: 'Cookie Run TCG Tutorial', kind: 'Learn-to-play · Nov 29, 2026', cover: 'img/posts/cookie-3.jpg',
+    facts: [['When', 'Sunday, November 29, 2026'], ['Where', 'Gmall Digos'], ['Entry', 'Free to play · no experience needed']],
+    paras: [
+      'Yume Sanctuary hosted a free-to-play Cookie Run TCG tutorial at Gmall Digos: a little curiosity, a few cards and a whole lot of community. The cards on the tables were Cookie Run: Braverse.',
+      'The Learn-to-Play activity was initiated by Yeti Plays by i Screamery, giving Yume the chance to introduce Cookie Run: Braverse to more people in the community. Fellow players generously shared their time teaching curious passersby, and others simply dropped by to show their support.',
+      'Yume said moments like this are why it started: a space where anyone can discover new hobbies, share their passions and find a community they can call home. No experience, no judgment, just good company and the joy of playing together.',
+      'The post closes by asking the community whether they want more Cookie Run sessions, or another game they have always wanted to try.'],
+    gallery: [['img/posts/cookie-1.jpg', 'Cookie Run: Braverse cards laid out on a play mat'], ['img/posts/cookie-2.jpg', 'A laughing player holding his hand of cards at the table'], ['img/posts/cookie-4.jpg', 'Two players in a match with a deck box beside them']],
+    links: [['See the post on Facebook', 'https://www.facebook.com/share/p/19wqfTsbGn/']] },
   cosplay: { name: 'Digos Cosplay Guild', kind: 'A distant star · Public group', img: 'img/cosplay-guild-digos.jpg',
     text: 'Cosplayers, crafters and costume dreamers of Digos. Share your builds, plan shoots and find your crew. Meet the Dreamers, Yume’s cosplay roster, on their own site.',
     links: [['Meet the Dreamers', 'https://james-marketer.github.io/dreamers-digos-cosplayers/'], ['Facebook group', 'https://www.facebook.com/groups/1070149355560552', 1], ['Events', 'https://www.facebook.com/groups/1070149355560552/events', 1]] },
@@ -47,13 +73,27 @@ const S = {
   pogo:   { id: 'pogo',   name: 'Pokémon GO', sub: 'A distant star',  col: [110, 235, 200], r: 5.5, depth: .62, appear: 0, delay: 1.8 },
 };
 const mains = [S.yume, S.tcg, S.cosplay, S.pogo];
-const kids = [
-  { id: 'ygo',      name: 'Yu-Gi-Oh!',  col: [255, 190, 110], ox: -.95, oy:  .25 },
-  { id: 'vanguard', name: 'Vanguard',   col: [140, 190, 255], ox: -.30, oy: -.65 },
-  { id: 'pokemon',  name: 'Pokémon',    col: [255, 120, 130], ox:  .55, oy: -.25 },
-  { id: 'fab',      name: 'Flesh and Blood', col: [255, 150, 90], ox: .15, oy: .70 },
-];
-const EDGES = [[0, 1], [1, 2], [2, 3], [1, 3]];
+// Each parent star opens a constellation: its child stars, the lines between them (last one dashed) and the title.
+const CONS = {
+  tcg: { eyebrow: 'Trading Card Games', heading: 'The TCG Constellation',
+    edges: [[0, 1], [1, 2], [2, 3], [1, 3]],
+    kids: [
+      { id: 'ygo',      name: 'Yu-Gi-Oh!',  col: [255, 190, 110], ox: -.95, oy:  .25 },
+      { id: 'vanguard', name: 'Vanguard',   col: [140, 190, 255], ox: -.30, oy: -.65 },
+      { id: 'pokemon',  name: 'Pokémon',    col: [255, 120, 130], ox:  .55, oy: -.25 },
+      { id: 'fab',      name: 'Flesh and Blood', col: [255, 150, 90], ox: .15, oy: .70 },
+    ] },
+  yume: { eyebrow: 'Yume Sanctuary · Recent stories', heading: 'The Yume Constellation',
+    edges: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]],
+    kids: [
+      { id: 'reading',  name: 'Story Visit', sub: 'Nov 26 · DCCES', col: [255, 214, 140], ox: -.95, oy:  .15 },
+      { id: 'avengers', name: 'Avengers: Doomsday',       sub: 'Dec 19 · Upcoming',     col: [130, 235, 160], ox:  .30, oy: -.72 },
+      { id: 'cookie',   name: 'Cookie Run TCG',           sub: 'Nov 29 · Learn to play', col: [255, 160, 110], ox:  .95, oy:  .25 },
+      { id: 'about',    name: 'About Yume',               sub: 'The home star',          col: [255, 232, 168], ox: -.10, oy:  .78 },
+    ] },
+};
+const KID = {}; Object.values(CONS).forEach(c => c.kids.forEach(k => KID[k.id] = k));
+let active = 'tcg';
 
 /* ───────── state ───────── */
 let W = 0, H = 0, DPR = 1, portrait = false, base = 1, clusterS = 1, R = 200;
@@ -89,7 +129,7 @@ function layout() {
   base = Math.min(W / (bw + 380), H / (bh + 420));
   home.bounds = [a - 140, b + 140, c - 140, d + 140];
   R = 200;
-  clusterS = Math.min(W * (portrait ? .85 : .8), H * .86) * .5 / (R * 1.25);
+  clusterS = Math.min(W * .3 / (R * .95), H * .4 / (R * .8));   // constellation fills the screen on any shape
 }
 
 function resize() {
@@ -103,7 +143,7 @@ function resize() {
   buildStars();
   if (state === 'intro' && !pulled) { cam.x = S.yume.x; cam.y = S.yume.y; cam.s = base * ZOOM0; }
   else if (!tween) {
-    if (state === 'cluster') { const t = camTarget(S.tcg, clusterS, !!sel); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
+    if (state === 'cluster') { const t = camTarget(S[active], clusterS, !!sel); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
     else { const t = sel ? camTarget(S[sel], base * 1.7, true) : { x: home.x, y: home.y, s: base }; cam.x = t.x; cam.y = t.y; cam.s = t.s; }
   }
 }
@@ -325,7 +365,8 @@ function draw() {
 
   // constellation lines + kids
   if (p > .02) {
-    const [tx, ty] = toScreen(S.tcg.x, S.tcg.y);
+    const kids = CONS[active].kids, EDGES = CONS[active].edges;
+    const [tx, ty] = toScreen(S[active].x, S[active].y);
     const pos = kids.map(k => { const e = easeOut(p); return [tx + k.ox * R * cam.s * e, ty + k.oy * R * cam.s * e]; });
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     EDGES.forEach(([i, j], n) => {
@@ -333,7 +374,7 @@ function draw() {
       const [x1, y1] = pos[i], [x2, y2] = pos[j];
       const g = ctx.createLinearGradient(x1, y1, x2, y2);
       g.addColorStop(0, rgba(kids[i].col, .65)); g.addColorStop(1, rgba(kids[j].col, .65));
-      ctx.strokeStyle = g; ctx.lineWidth = 1.3; ctx.setLineDash(n === 3 ? [4, 7] : []);
+      ctx.strokeStyle = g; ctx.lineWidth = 1.3; ctx.setLineDash(n === EDGES.length - 1 ? [4, 7] : []);
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(lerp(x1, x2, easeOut(q)), lerp(y1, y2, easeOut(q))); ctx.stroke();
     });
     ctx.restore(); ctx.setLineDash([]);
@@ -342,8 +383,8 @@ function draw() {
       const rp = 6.2 * sk * (hot ? 1.18 : 1) * (1 + .06 * Math.sin(time * 2 + i));
       drawStar(x, y, rp, k.col, a * (.85 + .15 * Math.sin(time * 1.7 + i * 2)), 1.1);
       if (sel === k.id) { ctx.save(); ctx.strokeStyle = rgba(k.col, .8); ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.translate(x, y); ctx.rotate(time * .6); ctx.beginPath(); ctx.arc(0, 0, rp * 3.4, 0, TAU); ctx.stroke(); ctx.restore(); }
-      label(k.name, null, x, y + rp * 2.6 + 16, a, hot, k.col);
-      if (p > .8) hits.push({ id: k.id, x, y, r: Math.max(30, rp * 3.5) });
+      label(k.name, k.sub, x, y + rp * 2.6 + 16, a, hot, k.col);
+      if (p > .8 && state === 'cluster') hits.push({ id: k.id, x, y, r: Math.max(30, rp * 3.5) });
     });
   }
 
@@ -351,7 +392,8 @@ function draw() {
   mains.forEach((s, i) => {
     const [x, y] = toScreen(s.x, s.y);
     if (x < -300 || y < -300 || x > W + 300 || y > H + 300) return;
-    let a = s.appear * (s.id === 'yume' ? 1 : others);
+    const isP = s.id === active, aOth = isP ? 1 : others;   // the opened parent star stays; the rest dim
+    let a = s.appear * aOth;
     const rp = s.r * sk * s.depth;
     const hot = hover === s.id || sel === s.id;
     if (s.id === 'yume') {
@@ -363,21 +405,22 @@ function draw() {
           al = fade * bl * (.88 + .12 * Math.sin(t * 19));
         } else al = lerp(.7, 1, clamp((introT - BLINK) / 1.2, 0, 1));
       } else al = .93 + .07 * Math.sin(time * 1.3);
-      al *= others;
+      al *= aOth * (isP ? 1 - p * .55 : 1);
       drawRing(x, y, rp, clamp(al, 0, 1) * (state === 'intro' && !pulled ? .55 : 1));
       drawStar(x, y, rp * (hot ? 1.15 : 1), s.col, clamp(al, 0, 1), 1.25);
-      if (uiOn) label(s.name, s.sub, x, y + rp * 2.4 + 20, others, hot, s.col);
-      if (uiOn && others > .5) hits.push({ id: s.id, x, y, r: Math.max(34, rp * 3) });
+      if (sel === s.id) { ctx.save(); ctx.strokeStyle = rgba(s.col, .8); ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.translate(x, y); ctx.rotate(time * .6); ctx.beginPath(); ctx.arc(0, 0, rp * 3.6, 0, TAU); ctx.stroke(); ctx.restore(); }
+      if (uiOn) label(s.name, s.sub, x, y + rp * 2.4 + 20, isP ? 1 - p : others, hot, s.col);
+      if (uiOn && (isP ? p < .3 : others > .5)) hits.push({ id: s.id, x, y, r: Math.max(34, rp * 3) });
       return;
     }
     if (a <= .01) return;
     const tw = .9 + .1 * Math.sin(time * 1.6 + i * 1.7);
     if (a > .4 && state === 'universe') drawPulse(x, y, rp, s.col, a, i * .27);
-    drawStar(x, y, rp * (hot ? 1.2 : 1) * (1 + .5 * (1 - a)), s.col, a * tw * (s.id === 'tcg' ? 1 - p * .6 : 1), s.id === 'tcg' ? 1.1 : .9);
+    drawStar(x, y, rp * (hot ? 1.2 : 1) * (1 + .5 * (1 - a)), s.col, a * tw * (isP ? 1 - p * .6 : 1), s.id === 'tcg' ? 1.1 : .9);
     if (sel === s.id) { ctx.save(); ctx.strokeStyle = rgba(s.col, .8); ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.translate(x, y); ctx.rotate(time * .6); ctx.beginPath(); ctx.arc(0, 0, rp * 3.6, 0, TAU); ctx.stroke(); ctx.restore(); }
-    const la = a * (s.id === 'tcg' ? 1 - p : others) * (s.depth < .7 ? .85 : 1);
+    const la = a * (isP ? 1 - p : 1) * (s.depth < .7 ? .85 : 1);
     label(s.name, s.sub, x, y + rp * 2.5 + 20, la, hot, s.col);
-    if (a > .6 && !(s.id === 'tcg' && p > .3) && others > .5) hits.push({ id: s.id, x, y, r: Math.max(32, rp * 3.2) });
+    if (a > .6 && (isP ? p < .3 : others > .5)) hits.push({ id: s.id, x, y, r: Math.max(32, rp * 3.2) });
   });
 
   // click bursts
@@ -404,8 +447,21 @@ function setTitle(eb, h) { $('#eyebrow').textContent = eb; $('#heading').textCon
 
 function openCard(id) {
   const d = INFO[id]; if (!d) return;
-  $('#cardName').textContent = d.name; $('#cardKind').textContent = d.kind; $('#cardText').textContent = d.text;
+  $('#cardName').textContent = d.name; $('#cardKind').textContent = d.kind;
+  const tx = $('#cardText'); tx.textContent = d.text || ''; tx.hidden = !d.text;
   const im = $('#cardImg'); if (d.img) { im.src = d.img; im.hidden = false; } else im.hidden = true;
+  const cov = $('#cardCover'); if (d.cover) { cov.src = d.cover; cov.alt = d.name; cov.hidden = false; } else cov.hidden = true;
+  const fx = $('#cardFacts'); fx.textContent = '';
+  (d.facts || []).forEach(([k, v]) => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = k; li.appendChild(b); li.appendChild(document.createTextNode(v)); fx.appendChild(li); });
+  const ps = $('#cardParas'); ps.textContent = '';
+  (d.paras || []).forEach(t => { const q = document.createElement('p'); q.textContent = t; ps.appendChild(q); });
+  const gl = $('#cardGallery'); gl.textContent = ''; gl.hidden = !(d.gallery && d.gallery.length);
+  (d.gallery || []).forEach(([src, alt]) => {
+    const b = document.createElement('button'), g = document.createElement('img');
+    b.type = 'button'; b.setAttribute('aria-label', 'Enlarge photo: ' + alt); g.src = src; g.alt = alt; g.loading = 'lazy';
+    b.addEventListener('click', () => openLightbox(src, alt)); b.appendChild(g); gl.appendChild(b);
+  });
+  $('#card').classList.toggle('post', !!d.paras); $('#card').scrollTop = 0;
   const L = $('#cardLinks'); L.textContent = '';
   d.links.forEach(([t, u, alt]) => {
     const a = document.createElement('a'); a.className = 'btn' + (alt ? ' alt' : ''); a.textContent = t; a.href = u; a.target = '_blank'; a.rel = 'noopener';
@@ -413,6 +469,10 @@ function openCard(id) {
   });
   const c = $('#card'); c.classList.add('open'); c.setAttribute('aria-hidden', 'false');
 }
+function openLightbox(src, alt) {
+  const lb = $('#lightbox'); $('#lightboxImg').src = src; $('#lightboxImg').alt = alt; lb.classList.add('open');
+}
+function closeLightbox() { $('#lightbox').classList.remove('open'); }
 function closeCardUI() { const c = $('#card'); c.classList.remove('open'); c.setAttribute('aria-hidden', 'true'); }
 
 function burst(x, y, col) {
@@ -421,18 +481,18 @@ function burst(x, y, col) {
 }
 
 function select(id, sx, sy) {
-  const col = (S[id] || kids.find(k => k.id === id)).col;
+  const col = (S[id] || KID[id]).col;
   burst(sx, sy, col);
   sel = id; openCard(id); $('#hint').classList.remove('show');
   if (state === 'universe') { const t = camTarget(S[id], base * 1.7, true); flyTo(t.x, t.y, t.s, 1.7); }
-  else if (state === 'cluster') { const t = camTarget(S.tcg, clusterS * .97, true); flyTo(t.x, t.y, t.s, 1.3); }
+  else if (state === 'cluster') { const t = camTarget(S[active], clusterS * .97, true); flyTo(t.x, t.y, t.s, 1.3); }
 }
 
 function deselect() {
   if (!sel) return;
   sel = null; closeCardUI();
   if (state === 'universe') flyTo(home.x, home.y, base, 1.6);
-  else if (state === 'cluster') flyTo(S.tcg.x, S.tcg.y, clusterS, 1.3);
+  else if (state === 'cluster') flyTo(S[active].x, S[active].y, clusterS, 1.3);
   setHint();
 }
 
@@ -441,11 +501,12 @@ function setHint() {
   h.classList.add('show');
 }
 
-function enterCluster(sx, sy) {
-  burst(sx, sy, S.tcg.col);
+function enterCluster(id, sx, sy) {
+  burst(sx, sy, S[id].col);
+  if (id !== active) { active = id; p = 0; }
   state = 'cluster'; sel = null; closeCardUI();
-  flyTo(S.tcg.x, S.tcg.y, clusterS, 2.4);
-  $('#back').hidden = false; setTitle('Trading Card Games', 'The TCG Constellation'); setHint();
+  flyTo(S[id].x, S[id].y, clusterS, 2.4);
+  $('#back').hidden = false; setTitle(CONS[id].eyebrow, CONS[id].heading); setHint();
 }
 
 function leaveCluster() {
@@ -461,8 +522,9 @@ function pick(x, y) {
 }
 
 function activate(id, x, y) {
-  if (id === 'tcg' && state === 'universe') return enterCluster(x, y);
+  if (CONS[id] && state === 'universe') return enterCluster(id, x, y);
   if (id === sel) return deselect();
+  if (state === 'intro' || (state === 'universe' && !S[id])) return;
   select(id, x, y);
 }
 
@@ -493,10 +555,11 @@ cv.addEventListener('pointerup', e => {
 cv.addEventListener('pointerleave', () => { hover = null; });
 
 $('#cardClose').addEventListener('click', deselect);
+$('#lightbox').addEventListener('click', closeLightbox);
 $('#back').addEventListener('click', leaveCluster);
 $('#skip').addEventListener('click', skipIntro);
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (sel) deselect(); else if (state === 'cluster') leaveCluster(); }
+  if (e.key === 'Escape') { if ($('#lightbox').classList.contains('open')) closeLightbox(); else if (sel) deselect(); else if (state === 'cluster') leaveCluster(); }
   else if (e.key === ' ' || e.key === 'Enter') { if (state === 'intro') skipIntro(); }
 });
 addEventListener('resize', resize);
@@ -504,7 +567,7 @@ addEventListener('resize', resize);
 // keyboard / screen-reader access
 (function buildSR() {
   const ul = $('#sr');
-  [['yume', 'Yume Sanctuary'], ['tcg', 'TCG constellation'], ['cosplay', 'Cosplay Guild'], ['pogo', 'Pokémon GO Digos']].forEach(([id, n]) => {
+  [['yume', 'Yume constellation'], ['tcg', 'TCG constellation'], ['cosplay', 'Cosplay Guild'], ['pogo', 'Pokémon GO Digos']].forEach(([id, n]) => {
     const li = document.createElement('li'), b = document.createElement('button'); b.textContent = n;
     b.addEventListener('click', () => { if (state === 'intro') return; const s = S[id]; const [x, y] = toScreen(s.x, s.y); if (state === 'universe') activate(id, x, y); });
     li.appendChild(b); ul.appendChild(li);
@@ -514,9 +577,10 @@ addEventListener('resize', resize);
 /* ───────── go ───────── */
 resize();
 let last = performance.now();
+const SPEED = clamp(+new URLSearchParams(location.search).get('speed') || 1, 1, 30);   // ?speed=10 plays faster (for testing slow machines)
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = Math.min(.05 * SPEED, (now - last) / 1000 * SPEED); last = now;
   if (innerWidth !== W || innerHeight !== H) resize();   // pane may report 0×0 at load
   if (!W || !H || !neb || !neb.width) return;
   update(dt); draw();

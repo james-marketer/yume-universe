@@ -28,12 +28,18 @@
 
 <aside id="card" class="card" aria-live="polite" aria-hidden="true">
   <button class="x" id="cardClose" type="button" aria-label="Close">×</button>
+  <img id="cardCover" class="cover" alt="" hidden>
   <img id="cardImg" alt="" hidden>
   <p class="kind" id="cardKind"></p>
   <h2 id="cardName"></h2>
+  <ul class="facts" id="cardFacts"></ul>
   <p id="cardText"></p>
+  <div id="cardParas" class="paras"></div>
+  <div class="gallery" id="cardGallery" hidden></div>
   <div class="links" id="cardLinks"></div>
 </aside>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-label="Photo viewer"><img id="lightboxImg" alt=""></div>
 
 <ul class="sr" id="sr"></ul>
 <script src="universe.js"></script>
