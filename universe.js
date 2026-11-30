@@ -67,7 +67,7 @@ const INFO = {
 };
 
 const S = {
-  yume:   { id: 'yume',   name: 'Yume',   sub: 'Home star',           col: [255, 226, 150], r: 9,   depth: 1,  appear: 1, delay: 0 },
+  yume:   { id: 'yume',   name: 'Yume',   sub: 'Home star',           col: [255, 226, 150], r: 13,  depth: 1, appear: 1, delay: 0 },
   tcg:    { id: 'tcg',    name: 'TCG',    sub: 'Trading card games',  col: [196, 160, 255], r: 6.5, depth: .9,  appear: 0, delay: .2 },
   cosplay:{ id: 'cosplay',name: 'Cosplay',sub: 'A distant star',      col: [255, 130, 200], r: 5.5, depth: .62, appear: 0, delay: 1.0 },
   pogo:   { id: 'pogo',   name: 'Pokémon GO', sub: 'A distant star',  col: [110, 235, 200], r: 5.5, depth: .62, appear: 0, delay: 1.8 },
@@ -104,7 +104,7 @@ let p = 0;                 // constellation progress 0..1
 let hover = null, sel = null, uiOn = false;
 let hits = [], neb = null, bg = [], shoot = [], bursts = [];
 let nextShoot = 7, capIdx = 0;
-const BLINK = 5, PULL = 5.6, ZOOM0 = 16;
+const BLINK = 5, PULL = 5.6, ZOOM0 = 12;
 
 // storytelling: [time in seconds, text]; the last line ("Welcome…") is shown when the camera arrives
 const caps = [[.5, 'In the beginning, there was only dark…'], [3.0, '…until one light refused to go out.'], [4.9, ''],
@@ -245,6 +245,16 @@ function drawStar(x, y, rp, col, a, spike = 1) {
 // orbiting motes and a white-hot core. Brighter and richer than every other star on purpose.
 const MOTES = Array.from({ length: 16 }, (_, i) => ({ r: 3.2 + (i % 8) * .62 + Math.random() * .3, sp: (.16 + Math.random() * .22) * (i % 2 ? 1 : -1), ph: Math.random() * TAU, sz: .5 + Math.random() * .9 }));
 const DISK = [[255, 246, 210], [255, 204, 120], [255, 140, 170], [150, 150, 255]];
+// Yume's signature: it creeps up from a barely-there ember, flickering faster and faster, swells to a huge blaze,
+// holds, then sinks back into the dark and starts again. No other star behaves like this.
+const FLICKER_T = 11;
+function yumeFlicker() {
+  const ph = (((time - Math.max(0, revealAt)) / FLICKER_T) + .75) % 1;        // starts in the blaze right after the intro
+  const k = ph < .72 ? Math.pow(ph / .72, 2.2) : ph < .86 ? 1 : 1 - Math.pow((ph - .86) / .14, .7);
+  const n = (Math.sin(time * 7.3) + Math.sin(time * 12.9 + 1.3) + Math.sin(time * 21.7 + 2.1)) / 3;   // jittery -1..1
+  const stutter = clamp(.62 + .38 * Math.sin(time * (6 + 22 * k)) * (.6 + .4 * n) + .25 * Math.max(0, n) * k, .15 + .45 * k, 1);
+  return { k, a: clamp((.12 + .88 * k) * stutter, .06, 1) };
+}
 function drawYume(x, y, rp, a, hot) {
   if (a <= .003) return;
   const t = time, pulse = 1 + .05 * Math.sin(t * 1.6) + .03 * Math.sin(t * 3.7), W3 = [255, 255, 255];
@@ -496,15 +506,15 @@ function draw() {
     const rp = s.r * sk * s.depth;
     const hot = hover === s.id || sel === s.id;
     if (s.id === 'yume') {
-      let al;
+      let al, kY = 1;
       if (state === 'intro') {
         if (!pulled) {
           const t = introT, fade = clamp(t / 1.0, 0, 1);
           const bl = .1 + .9 * Math.pow(.5 + .5 * Math.sin(t * 3.0 - 1.2), 2.2);
           al = fade * bl * (.88 + .12 * Math.sin(t * 19));
         } else al = lerp(.7, 1, clamp((introT - BLINK) / 1.2, 0, 1));
-      } else al = .93 + .07 * Math.sin(time * 1.3);
-      al *= aOth * (isP ? 1 - p * .55 : 1);
+      } else { const f = yumeFlicker(); al = f.a; kY = f.k; }
+      al *= aOth * (isP ? Math.max(0, 1 - p * 1.5) : 1);   // when its constellation opens the star dissolves completely (no ghost left behind)
       // shockwaves: heartbeat pulses during the blink, one big light wave when the universe opens
       rings.forEach(r => {
         const age = time - r.t, wave = r.kind === 'wave', k = age / (wave ? 7 : 2.8);
@@ -515,7 +525,7 @@ function draw() {
         if (wave) { ctx.strokeStyle = rgba([255, 226, 160], .25 * Math.pow(1 - k, 1.6)); ctx.lineWidth = 9; ctx.stroke(); }
         ctx.restore();
       });
-      drawYume(x, y, rp, clamp(al, 0, 1), hot);
+      drawYume(x, y, rp * (.8 + .55 * kY), clamp(al, 0, 1), hot);
       if (sel === s.id) { ctx.save(); ctx.strokeStyle = rgba(s.col, .8); ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.translate(x, y); ctx.rotate(time * .6); ctx.beginPath(); ctx.arc(0, 0, rp * 3.6, 0, TAU); ctx.stroke(); ctx.restore(); }
       if (uiOn) label(s.name, s.sub, x, y + rp * 2.4 + 20, isP ? 1 - p : others, hot, s.col);
       if (uiOn && (isP ? p < .3 : others > .5)) hits.push({ id: s.id, x, y, r: Math.max(34, rp * 3) });
@@ -524,7 +534,7 @@ function draw() {
     if (a <= .01) return;
     const tw = .9 + .1 * Math.sin(time * 1.6 + i * 1.7);
     if (a > .4 && state === 'universe') drawPulse(x, y, rp, s.col, a, i * .27);
-    drawStar(x, y, rp * (hot ? 1.2 : 1) * (1 + .5 * (1 - a)), s.col, a * tw * (isP ? 1 - p * .6 : 1), s.id === 'tcg' ? 1.1 : .9);
+    drawStar(x, y, rp * (hot ? 1.2 : 1) * (1 + .5 * (1 - a)), s.col, a * tw * (isP ? Math.max(0, 1 - p * 1.5) : 1), s.id === 'tcg' ? 1.1 : .9);
     if (sel === s.id) { ctx.save(); ctx.strokeStyle = rgba(s.col, .8); ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.translate(x, y); ctx.rotate(time * .6); ctx.beginPath(); ctx.arc(0, 0, rp * 3.6, 0, TAU); ctx.stroke(); ctx.restore(); }
     const la = a * (isP ? 1 - p : 1) * (s.depth < .7 ? .85 : 1);
     label(s.name, s.sub, x, y + rp * 2.5 + 20, la, hot, s.col);
