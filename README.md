@@ -1,4 +1,4 @@
-# Yume Universe
+# Yumeverse
 
 An interactive star map for the Yume Sanctuary hobby communities in Digos.
 

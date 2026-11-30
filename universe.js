@@ -451,7 +451,7 @@ function enterCluster(sx, sy) {
 function leaveCluster() {
   state = 'universe'; sel = null; closeCardUI();
   flyTo(home.x, home.y, base, 2.0);
-  $('#back').hidden = true; setTitle('Yume Sanctuary · Digos City', 'The Yume Universe'); setHint();
+  $('#back').hidden = true; setTitle('Yume Sanctuary · Digos City', 'The Yumeverse'); setHint();
 }
 
 function pick(x, y) {
