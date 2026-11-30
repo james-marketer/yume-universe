@@ -19,7 +19,11 @@ h1{margin:4px 0 0;font:700 clamp(1.1rem,4.6vw,2.4rem) "Cinzel",serif;letter-spac
 .caption{position:fixed;left:0;right:0;bottom:16vh;margin:0;padding:0 24px;text-align:center;pointer-events:none;
   font:italic 500 clamp(1rem,2.6vw,1.5rem) "Cinzel",serif;letter-spacing:.12em;color:#efe6ff;text-shadow:0 0 24px rgba(197,139,255,.7);
   opacity:0;transition:opacity 1.4s ease}
-.caption.show{opacity:.92}
+.caption.show{opacity:.96}
+.caption span{display:inline-block;white-space:pre;opacity:0;filter:blur(8px);transform:translateY(8px);animation:letter .9s ease forwards}
+@keyframes letter{60%{opacity:1;text-shadow:0 0 30px rgba(255,226,160,.95)}to{opacity:1;filter:none;transform:none}}
+.title.show h1{animation:titlein 3.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes titlein{from{letter-spacing:.7em;opacity:0;filter:blur(10px)}to{letter-spacing:.14em;opacity:1;filter:drop-shadow(0 0 22px rgba(197,139,255,.45))}}
 
 .hint{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));margin:0;text-align:center;pointer-events:none;
   font:600 .8rem "Quicksand",sans-serif;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);

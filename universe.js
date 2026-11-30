@@ -67,7 +67,7 @@ const INFO = {
 };
 
 const S = {
-  yume:   { id: 'yume',   name: 'Yume',   sub: 'Home star',           col: [255, 226, 150], r: 8,   depth: 1,   appear: 1, delay: 0 },
+  yume:   { id: 'yume',   name: 'Yume',   sub: 'Home star',           col: [255, 226, 150], r: 9,   depth: 1,  appear: 1, delay: 0 },
   tcg:    { id: 'tcg',    name: 'TCG',    sub: 'Trading card games',  col: [196, 160, 255], r: 6.5, depth: .9,  appear: 0, delay: .2 },
   cosplay:{ id: 'cosplay',name: 'Cosplay',sub: 'A distant star',      col: [255, 130, 200], r: 5.5, depth: .62, appear: 0, delay: 1.0 },
   pogo:   { id: 'pogo',   name: 'Pokémon GO', sub: 'A distant star',  col: [110, 235, 200], r: 5.5, depth: .62, appear: 0, delay: 1.8 },
@@ -106,7 +106,14 @@ let hits = [], neb = null, bg = [], shoot = [], bursts = [];
 let nextShoot = 7, capIdx = 0;
 const BLINK = 5, PULL = 5.6, ZOOM0 = 16;
 
-const caps = [[.9, 'In the beginning, there was a single light.'], [4.4, ''], [6.4, 'And the dark was never empty.'], [10.2, '']];
+// storytelling: [time in seconds, text]; the last line ("Welcome…") is shown when the camera arrives
+const caps = [[.5, 'In the beginning, there was only dark…'], [3.0, '…until one light refused to go out.'], [4.9, ''],
+  [5.9, 'Dreams were never meant to burn alone.'], [8.1, 'So it called out across the silence…'], [10.0, '']];
+const PULSES = [.92, 3.01, 5.1];            // heartbeat shockwaves, timed to the blink peaks
+const WAVE_V = 520;                          // world units/sec: speed of the light wave that ignites the other stars
+let pulseIdx = 0, flash = 0, rings = [];
+const WARP = Array.from({ length: 170 }, () => ({ a: Math.random() * TAU, sp: .5 + Math.random() * .9, ph: Math.random(), l: .5 + Math.random(), al: .4 + Math.random() * .6,
+  c: Math.random() < .3 ? [190, 205, 255] : Math.random() < .5 ? [255, 226, 160] : [255, 255, 255] }));
 
 /* ───────── layout ───────── */
 function layout() {
@@ -234,13 +241,75 @@ function drawStar(x, y, rp, col, a, spike = 1) {
   ctx.restore();
 }
 
-function drawRing(x, y, rp, a) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-.38); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) {
-    const rx = rp * (4.4 + i * 1.8), ry = rx * .26;
-    ctx.strokeStyle = `rgba(255,226,150,${(.26 - i * .07) * a})`; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.stroke();
+// The home star: layered corona, slow god rays, a gravitational-lens halo with a glowing accretion disk,
+// orbiting motes and a white-hot core. Brighter and richer than every other star on purpose.
+const MOTES = Array.from({ length: 16 }, (_, i) => ({ r: 3.2 + (i % 8) * .62 + Math.random() * .3, sp: (.16 + Math.random() * .22) * (i % 2 ? 1 : -1), ph: Math.random() * TAU, sz: .5 + Math.random() * .9 }));
+const DISK = [[255, 246, 210], [255, 204, 120], [255, 140, 170], [150, 150, 255]];
+function drawYume(x, y, rp, a, hot) {
+  if (a <= .003) return;
+  const t = time, pulse = 1 + .05 * Math.sin(t * 1.6) + .03 * Math.sin(t * 3.7), W3 = [255, 255, 255];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y);
+
+  // 1. wide aurora halo: gold → rose → violet → blue
+  let g = ctx.createRadialGradient(0, 0, rp * .4, 0, 0, rp * 22 * pulse);
+  g.addColorStop(0, rgba([255, 238, 196], .62 * a)); g.addColorStop(.1, rgba([255, 204, 124], .26 * a));
+  g.addColorStop(.3, rgba([232, 140, 220], .11 * a)); g.addColorStop(.6, rgba([130, 140, 255], .05 * a)); g.addColorStop(1, 'rgba(90,110,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rp * 22 * pulse, 0, TAU); ctx.fill();
+
+  // 2. slow counter-rotating god rays
+  for (let i = 0; i < 16; i++) {
+    const len = rp * (11 + 8 * Math.abs(Math.sin(t * .35 + i * 1.7))), w = rp * (.1 + .05 * (i % 3));
+    ctx.save(); ctx.rotate(i / 16 * TAU + t * .045 * (i % 2 ? 1 : -1));
+    const lg = ctx.createLinearGradient(0, 0, len, 0);
+    lg.addColorStop(0, rgba(i % 3 ? [255, 222, 150] : [220, 170, 255], .2 * a)); lg.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(len, 0); ctx.lineTo(0, w); ctx.fill(); ctx.restore();
   }
+
+  // 3. gravitational-lens halo (the thin bright ring light bends into around the star)
+  for (let k = 0; k < 3; k++) {
+    ctx.strokeStyle = rgba(k ? [255, 190, 120] : [255, 240, 205], (.34 - k * .1) * a * (.85 + .15 * Math.sin(t * 2 + k)));
+    ctx.lineWidth = rp * (.1 - k * .025); ctx.beginPath(); ctx.arc(0, 0, rp * (2.35 + k * .22) * pulse, 0, TAU); ctx.stroke();
+  }
+
+  // 4. four long spikes + four short diagonals, gently breathing
+  const L = rp * 20 * (hot ? 1.15 : 1) * (.94 + .06 * Math.sin(t * 1.9));
+  for (let k = 0; k < 4; k++) {
+    const diag = k % 2, len = diag ? L * .5 : L;
+    ctx.save(); ctx.rotate(k * Math.PI / 4 + (diag ? 0 : 0)); ctx.scale(1, diag ? .028 : .04);
+    const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
+    gg.addColorStop(0, rgba(W3, a)); gg.addColorStop(.2, rgba([255, 226, 160], .55 * a)); gg.addColorStop(1, rgba([255, 200, 120], 0));
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, len, 0, TAU); ctx.fill(); ctx.restore();
+  }
+
+  // 5. accretion disk: four tilted rings, each with a bright sweeping arc
+  ctx.save(); ctx.rotate(-.42);
+  DISK.forEach((c, j) => {
+    const rx = rp * (3.5 + j * 1.45), ry = rx * .25;
+    let stroke = rgba(c, .32 * a);
+    if (ctx.createConicGradient) {
+      const cg = ctx.createConicGradient(t * (.32 - j * .06) + j * 1.3, 0, 0);
+      cg.addColorStop(0, rgba(c, .95 * a)); cg.addColorStop(.16, rgba(c, .5 * a)); cg.addColorStop(.5, rgba(c, .08 * a)); cg.addColorStop(.85, rgba(c, .35 * a)); cg.addColorStop(1, rgba(c, .95 * a));
+      stroke = cg;
+    }
+    ctx.strokeStyle = stroke; ctx.lineWidth = rp * (.17 - j * .028);
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.stroke();
+  });
+  // 6. orbiting motes riding the disk
+  MOTES.forEach((m, i) => {
+    const ang = t * m.sp + m.ph, rx = rp * m.r, mx = Math.cos(ang) * rx, my = Math.sin(ang) * rx * .25;
+    const tw = .55 + .45 * Math.sin(t * 3 + i), s = rp * .11 * m.sz;
+    const mg = ctx.createRadialGradient(mx, my, 0, mx, my, s * 5);
+    mg.addColorStop(0, rgba(i % 3 ? [255, 238, 190] : [200, 200, 255], .95 * a * tw)); mg.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, s * 5, 0, TAU); ctx.fill();
+  });
+  ctx.restore();
+
+  // 7. white-hot core with a cool blue-white heart and a warm gold rim
+  const cr = rp * 1.25 * (hot ? 1.12 : 1);
+  g = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
+  g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.3, rgba([226, 238, 255], .95 * a));
+  g.addColorStop(.62, rgba([255, 226, 150], .7 * a)); g.addColorStop(1, rgba([255, 190, 100], 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, cr, 0, TAU); ctx.fill();
   ctx.restore();
 }
 
@@ -268,11 +337,16 @@ function label(txt, sub, x, y, a, hot, col) {
 }
 
 /* ───────── update ───────── */
+let capTimer = 0;
 function setCaption(t) {
-  const el = $('#caption');
-  if (!t) { el.classList.remove('show'); return; }
+  const el = $('#caption'); clearTimeout(capTimer);
   el.classList.remove('show');
-  setTimeout(() => { el.textContent = t; el.classList.add('show'); }, 250);
+  if (!t) return;
+  capTimer = setTimeout(() => {           // each letter fades in out of a blur, one after another
+    el.textContent = '';
+    [...t].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (i * 55) + 'ms'; el.appendChild(s); });
+    el.classList.add('show');
+  }, 450);
 }
 
 function showUI() {
@@ -281,8 +355,12 @@ function showUI() {
   $('#skip').style.opacity = 0; setTimeout(() => $('#skip').hidden = true, 600);
 }
 
-function finishPull() {
+function finishPull(skipped) {
   state = 'universe'; revealAt = time; showUI();
+  // the light wave leaves Yume; each star ignites when the wave reaches it
+  [S.tcg, S.cosplay, S.pogo].forEach(s => { s.delay = .3 + Math.hypot(s.x - S.yume.x, s.y - S.yume.y) / WAVE_V; });
+  rings.push({ t: time, kind: 'wave' }); flash = .7;
+  if (skipped !== true) { setCaption('Welcome to the Yumeverse.'); setTimeout(() => setCaption(''), 4200); }
 }
 
 function skipIntro() {
@@ -290,7 +368,7 @@ function skipIntro() {
   tween = null; pulled = true; introT = 99; capIdx = caps.length; setCaption('');
   cam.x = home.x; cam.y = home.y; cam.s = base;
   mains.forEach(s => s.appear = 1);
-  finishPull();
+  finishPull(true);
 }
 
 function update(dt) {
@@ -298,6 +376,7 @@ function update(dt) {
   if (state === 'intro') {
     introT += dt;
     while (capIdx < caps.length && introT >= caps[capIdx][0]) { setCaption(caps[capIdx][1]); capIdx++; }
+    while (pulseIdx < PULSES.length && introT >= PULSES[pulseIdx]) { rings.push({ t: time, kind: 'pulse' }); flash = Math.max(flash, pulseIdx === 0 ? .55 : .4); pulseIdx++; }
     if (!pulled && introT >= BLINK) { pulled = true; flyTo(home.x, home.y, base, PULL, easeIO, finishPull); }
   }
   if (tween) {
@@ -319,6 +398,8 @@ function update(dt) {
   }
   shoot.forEach(s => { s.life += dt; s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a) * s.v * dt; });
   shoot = shoot.filter(s => s.life < s.max);
+  flash *= Math.exp(-dt * 2.6);
+  rings = rings.filter(r => time - r.t < (r.kind === 'wave' ? 7 : 2.8));
   bursts.forEach(b => b.t += dt);
   bursts = bursts.filter(b => b.t < 1.4);
 }
@@ -328,11 +409,16 @@ function draw() {
   hits = [];
   const zr = cam.s / base;
   const introBg = state === 'intro' ? (pulled && tween ? .08 + .92 * easeOut(tween.k) : .06) : 1;
+  const pullK = state === 'intro' && pulled && tween ? tween.k : -1;       // 0..1 while the camera pulls back
+  const warp = pullK >= 0 ? Math.pow(Math.sin(Math.PI * clamp(pullK * 1.12, 0, 1)), 1.4) : 0;
+  const shake = pullK >= 0 ? 3.2 * Math.pow(Math.sin(Math.PI * clamp(pullK * 1.4, 0, 1)), 2) : 0;
+  ctx.save();
+  if (shake > .05) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
 
   // nebula
   const zn = Math.pow(zr, .08), ox = (cam.x - home.x) * cam.s * .05, oy = (cam.y - home.y) * cam.s * .05;
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#050312'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#050312'; ctx.fillRect(-12, -12, W + 24, H + 24);
   ctx.globalAlpha = introBg;
   ctx.drawImage(neb, W / 2 - neb.width * zn / 2 - ox, H / 2 - neb.height * zn / 2 - oy, neb.width * zn, neb.height * zn);
 
@@ -350,6 +436,19 @@ function draw() {
     else { ctx.beginPath(); ctx.arc(x, y, s.r, 0, TAU); ctx.fill(); }
   }
   ctx.globalAlpha = 1;
+
+  // warp-speed streaks rushing out of Yume while the camera pulls back
+  if (warp > .02) {
+    const [wx, wy] = toScreen(S.yume.x, S.yume.y), maxR = Math.hypot(W, H) * .65;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    WARP.forEach(w => {
+      const f = (time * w.sp * (.35 + warp * 1.8) + w.ph) % 1, r0 = f * f * maxR, len = warp * (14 + f * 260) * w.l;
+      const c = Math.cos(w.a), s = Math.sin(w.a);
+      ctx.strokeStyle = rgba(w.c, warp * (.1 + f * .7) * w.al); ctx.lineWidth = .5 + f * 1.6;
+      ctx.beginPath(); ctx.moveTo(wx + c * r0, wy + s * r0); ctx.lineTo(wx + c * (r0 + len), wy + s * (r0 + len)); ctx.stroke();
+    });
+    ctx.restore();
+  }
 
   // shooting stars
   shoot.forEach(s => {
@@ -406,8 +505,17 @@ function draw() {
         } else al = lerp(.7, 1, clamp((introT - BLINK) / 1.2, 0, 1));
       } else al = .93 + .07 * Math.sin(time * 1.3);
       al *= aOth * (isP ? 1 - p * .55 : 1);
-      drawRing(x, y, rp, clamp(al, 0, 1) * (state === 'intro' && !pulled ? .55 : 1));
-      drawStar(x, y, rp * (hot ? 1.15 : 1), s.col, clamp(al, 0, 1), 1.25);
+      // shockwaves: heartbeat pulses during the blink, one big light wave when the universe opens
+      rings.forEach(r => {
+        const age = time - r.t, wave = r.kind === 'wave', k = age / (wave ? 7 : 2.8);
+        const rad = wave ? age * WAVE_V * cam.s : rp * (1.6 + easeOut(k) * 30);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = rgba(wave ? [200, 190, 255] : [255, 226, 160], (wave ? .7 : .55) * Math.pow(1 - k, 1.6));
+        ctx.lineWidth = wave ? 2.4 : 1.8 + (1 - k) * 2.5; ctx.beginPath(); ctx.arc(x, y, Math.max(1, rad), 0, TAU); ctx.stroke();
+        if (wave) { ctx.strokeStyle = rgba([255, 226, 160], .25 * Math.pow(1 - k, 1.6)); ctx.lineWidth = 9; ctx.stroke(); }
+        ctx.restore();
+      });
+      drawYume(x, y, rp, clamp(al, 0, 1), hot);
       if (sel === s.id) { ctx.save(); ctx.strokeStyle = rgba(s.col, .8); ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.translate(x, y); ctx.rotate(time * .6); ctx.beginPath(); ctx.arc(0, 0, rp * 3.6, 0, TAU); ctx.stroke(); ctx.restore(); }
       if (uiOn) label(s.name, s.sub, x, y + rp * 2.4 + 20, isP ? 1 - p : others, hot, s.col);
       if (uiOn && (isP ? p < .3 : others > .5)) hits.push({ id: s.id, x, y, r: Math.max(34, rp * 3) });
@@ -435,6 +543,15 @@ function draw() {
     ctx.strokeStyle = rgba(b.col, (1 - k) * .6); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(b.x, b.y, easeOut(k) * 70, 0, TAU); ctx.stroke(); ctx.restore();
   });
+
+  ctx.restore();   // end camera shake
+
+  // ignition flash
+  if (flash > .01) {
+    const [fx, fy] = toScreen(S.yume.x, S.yume.y), fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, Math.max(W, H) * .7);
+    fg.addColorStop(0, rgba([255, 244, 220], flash * .75)); fg.addColorStop(.4, rgba([255, 214, 150], flash * .22)); fg.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+  }
 
   // vignette
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .8);
