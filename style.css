@@ -25,6 +25,28 @@ h1{margin:4px 0 0;font:700 clamp(1.1rem,4.6vw,2.4rem) "Cinzel",serif;letter-spac
 .title.show h1{animation:titlein 3.2s cubic-bezier(.2,.7,.2,1) both}
 @keyframes titlein{from{letter-spacing:.7em;opacity:0;filter:blur(10px)}to{letter-spacing:.14em;opacity:1;filter:drop-shadow(0 0 22px rgba(197,139,255,.45))}}
 
+/* the "continuum broken" cutscene */
+.banner{position:fixed;z-index:7;left:0;right:0;top:max(22px,env(safe-area-inset-top));margin:0;padding:0 16px;text-align:center;pointer-events:none;
+  font:700 clamp(1.05rem,4.6vw,2.5rem) "Cinzel",serif;letter-spacing:.2em;color:#fff;opacity:0;
+  text-shadow:0 0 18px rgba(120,235,255,.9),3px 0 rgba(255,60,200,.75),-3px 0 rgba(60,240,255,.75)}
+.banner.show{opacity:1;animation:bannerGlitch 2.4s steps(1) infinite}
+.banner span{display:inline-block;white-space:pre;opacity:0;animation:letter .6s ease forwards}
+.banner.show::after{content:"";display:block;height:2px;margin:10px auto 0;width:min(560px,80%);
+  background:linear-gradient(90deg,transparent,#ff3ec8,#7cf3ff,#ff3ec8,transparent);box-shadow:0 0 14px #ff3ec8}
+@keyframes bannerGlitch{0%,92%,100%{transform:none;filter:none}93%{transform:translateX(-6px) skewX(-8deg);filter:hue-rotate(60deg)}95%{transform:translateX(7px);filter:none}97%{transform:translateX(-3px) skewX(6deg);filter:hue-rotate(-60deg)}}
+.alert{position:fixed;z-index:8;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:min(780px,calc(100vw - 28px));display:flex;gap:18px;align-items:stretch;
+  padding:16px;border-radius:20px;background:rgba(10,4,34,.82);border:1px solid rgba(120,235,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 0 50px rgba(120,235,255,.3),0 0 90px rgba(255,60,200,.22),inset 0 0 30px rgba(120,235,255,.08);
+  opacity:0;pointer-events:none;transform:translate(-50%,30px);transition:opacity .7s ease,transform .7s ease}
+.alert.open{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.alert img{flex:none;width:150px;height:auto;max-height:240px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--line);box-shadow:0 0 26px rgba(255,60,200,.4)}
+.alert-body{min-width:0}
+.alert h2{margin:2px 0 6px;font:700 clamp(1.1rem,3vw,1.5rem) "Cinzel",serif;letter-spacing:.05em}
+.alert .when{margin:0 0 6px;color:#9ef0ff;font-weight:600;font-size:.92rem}
+.alert .blurb{margin:0 0 12px;color:var(--muted);font-size:.9rem;line-height:1.5}
+.alert .links{display:flex;gap:8px;flex-wrap:wrap}
+.alert .btn{padding:8px 16px;font-size:.85rem;cursor:pointer;border:0}
+.alert .btn.alt{border:1px solid var(--line);background:transparent;color:var(--ink)}
 .hint{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));margin:0;text-align:center;pointer-events:none;
   font:600 .8rem "Quicksand",sans-serif;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);
   opacity:0;transition:opacity 1.2s ease}
@@ -87,6 +109,9 @@ h1{margin:4px 0 0;font:700 clamp(1.1rem,4.6vw,2.4rem) "Cinzel",serif;letter-spac
     transform:translate(-50%,28px)}
   .card.open{transform:translate(-50%,0)}
   .card.post{width:calc(100vw - 28px);max-height:64vh}
+  .alert{gap:12px;padding:12px}
+  .alert img{width:84px;max-height:150px}
+  .alert .blurb{display:none}
   .card .cover{height:150px}
   .card #cardImg{width:64px;height:64px;position:absolute;right:20px;top:18px;margin:0}
   .caption{bottom:20vh}

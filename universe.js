@@ -73,6 +73,11 @@ const S = {
   pogo:   { id: 'pogo',   name: 'Pokémon GO', sub: 'A distant star',  col: [110, 235, 200], r: 5.5, depth: .62, appear: 0, delay: 1.8 },
 };
 const mains = [S.yume, S.tcg, S.cosplay, S.pogo];
+// The space rift: a crack in the continuum that announces the next event (see "the space rift" section below).
+const EVENT_AT = Date.parse('2026-12-19T16:30:00+08:00');          // Dec 19, 2026 · 4:30 PM, Digos time
+const EVENT_POST = 'https://www.facebook.com/share/p/1GBKrNePJ3/';
+const TICKETS = 'https://tinyurl.com/yume-doomsday-screening';
+S.rift = { id: 'rift', name: 'Upcoming Event', sub: 'Dec 19 · 4:30 PM', col: [120, 235, 255], x: 0, y: 0, r: 6, depth: 1, appear: 1, delay: 0 };
 // Each parent star opens a constellation: its child stars, the lines between them (last one dashed) and the title.
 const CONS = {
   tcg: { eyebrow: 'Trading Card Games', heading: 'The TCG Constellation',
@@ -123,7 +128,9 @@ function layout() {
     S.tcg.x = -430;  S.tcg.y = -150;
     S.cosplay.x = 720; S.cosplay.y = -300;
     S.pogo.x = 330;  S.pogo.y = 330;
+    S.rift.x = 400;  S.rift.y = -10;
   } else {
+    S.rift.x = 110;  S.rift.y = 220;
     S.yume.x = 0;    S.yume.y = 0;
     S.tcg.x = -170;  S.tcg.y = -330;
     S.cosplay.x = 190; S.cosplay.y = 470;
@@ -346,6 +353,180 @@ function label(txt, sub, x, y, a, hot, col) {
   ctx.restore();
 }
 
+/* ───────── the space rift ───────── */
+// After the intro the continuum cracks open in the middle of the sky. A cutscene announces the event (poster, link,
+// "UPCOMING UNIVERSAL EVENT"), then the rift stays as a glowing, clickable tear with colourful stars drifting inside.
+const rift = { stage: 0, t: 0, g: 0, open: 0, baseOpen: 0, settle: 0, ang: -.62, L: 210, W: 54, path: [], branches: [], stars: [], sparks: [], glitch: 0, ev: {}, acc: 0 };
+const RIFT_COLS = [[110, 255, 235], [255, 110, 220], [255, 225, 120], [150, 170, 255], [160, 255, 140]];
+(function genRift() {
+  const N = 28, c = Math.cos(rift.ang), s = Math.sin(rift.ang);
+  for (let i = 0; i <= N; i++) {            // the jagged main fissure, built along its axis then rotated
+    const u = i / N * 2 - 1, lx = u * rift.L, ly = (i === 0 || i === N) ? 0 : (Math.random() - .5) * 34 * (1 - Math.abs(u) * .5) + Math.sin(u * 5) * 14;
+    rift.path.push({ u, x: lx * c - ly * s, y: lx * s + ly * c });
+  }
+  for (let b = 0; b < 9; b++) {              // hairline cracks spreading across the sky
+    const o = rift.path[3 + Math.floor(Math.random() * (N - 6))], side = Math.random() < .5 ? 1 : -1;
+    let a = rift.ang + side * rnd(.5, 1.3), x = o.x, y = o.y; const pts = [[x, y]], n = 5 + Math.floor(Math.random() * 4), len = b < 4 ? rnd(180, 420) : rnd(60, 130);
+    for (let j = 0; j < n; j++) { a += rnd(-.45, .45); x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; pts.push([x, y]); }
+    rift.branches.push({ pts, t0: .15 + Math.abs(o.u) * .5 });
+  }
+  for (let i = 0; i < 130; i++) {            // the stars of the other universe
+    const big = Math.random() < .18;
+    rift.stars.push({ x: rnd(-1, 1) * rift.L, y: rnd(-1, 1) * 52, v: rnd(10, 70) * (Math.random() < .2 ? -1 : 1), r: big ? rnd(2.2, 3.4) : rnd(.9, 1.8),
+      c: RIFT_COLS[i % RIFT_COLS.length], f: rnd(.4, 1.6), ph: rnd(0, TAU), amp: rnd(2, 12) });
+  }
+})();
+
+function pathAt(u) {
+  const N = rift.path.length - 1, f = clamp((u + 1) / 2 * N, 0, N - 1e-6), i = Math.floor(f), t = f - i, a = rift.path[i], b = rift.path[i + 1];
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) };
+}
+function crackPts(g, M) {
+  const out = [];
+  for (let k = 0; k <= M; k++) {
+    const u = lerp(-g, g, k / M), p0 = pathAt(u - .012), p1 = pathAt(u + .012), p = pathAt(u);
+    let nx = -(p1.y - p0.y), ny = p1.x - p0.x; const l = Math.hypot(nx, ny) || 1;
+    out.push({ x: p.x, y: p.y, nx: nx / l, ny: ny / l, u });
+  }
+  return out;
+}
+const riftW = (u, g) => rift.W * rift.open * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 1.7)), .55) * (1 - Math.pow(Math.abs(u) / Math.max(g, .001), 3));
+
+function burstSparks(n) {
+  for (let i = 0; i < n; i++) {
+    const p = pathAt(rnd(-rift.g, rift.g)), a = rnd(0, TAU), v = rnd(60, 240);
+    rift.sparks.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: rnd(.5, 1.3), c: [[255, 255, 255], [110, 255, 235], [255, 110, 220], [255, 225, 120]][i % 4] });
+  }
+}
+
+function riftInfo() {
+  const ms = EVENT_AT - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  const cd = ms <= 0 ? 'Happening now, or just ended' : `${d} day${d === 1 ? '' : 's'}, ${h} hr${h === 1 ? '' : 's'}, ${m} min`;
+  return { ...INFO.avengers, name: 'Avengers: Doomsday Screening', kind: 'Upcoming universal event',
+    facts: [['When', 'Saturday, December 19, 2026 · 4:30 PM'], ['Starts in', cd], ['Where', 'Gmall of Digos Cinema'], ['Tickets', '₱340 each, with barkada bundles']],
+    links: [['Get tickets', TICKETS], ['See the post', EVENT_POST, 1]] };
+}
+
+function startRift() {
+  rift.stage = 1; rift.t = 0; rift.ev = {}; state = 'cutscene'; sel = null; closeCardUI();
+  $('#hint').classList.remove('show'); $('#title').classList.remove('show');
+  const s = base * 1.5; flyTo(S.rift.x, S.rift.y + (portrait ? .2 : .14) * H / s, s, 2.4);   // dolly in; the crack opens in the middle of the screen
+}
+function showBanner() {
+  const b = $('#banner'); b.textContent = '';
+  [...'UPCOMING UNIVERSAL EVENT'].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (i * 50) + 'ms'; b.appendChild(s); });
+  b.classList.add('show');
+}
+function endCutscene() {
+  if (state !== 'cutscene' || rift.stage < 2) return;
+  $('#alert').classList.remove('open'); $('#alert').setAttribute('aria-hidden', 'true'); $('#banner').classList.remove('show');
+  rift.stage = 3; state = 'universe';
+  flyTo(home.x, home.y, base, 2.0);
+  $('#title').classList.add('show'); setHint();
+}
+function updateRift(dt) {
+  const r = rift; r.t += dt; const t = r.t;
+  if (r.stage <= 2) {
+    r.g = easeIO(clamp((t - .9) / 2.9, 0, 1));
+    r.baseOpen = easeOut(clamp((t - 3.4) / 2.2, 0, 1));
+    if (!r.ev.snap && t >= .9) { r.ev.snap = 1; flash = Math.max(flash, .85); r.glitch = 1; }
+    if (!r.ev.ban && t >= 3.2) { r.ev.ban = 1; showBanner(); }
+    if (!r.ev.open && t >= 3.4) { r.ev.open = 1; flash = 1; r.glitch = 1; burstSparks(70); }
+    if (!r.ev.panel && t >= 5.0) { r.ev.panel = 1; r.stage = 2; $('#alert').classList.add('open'); $('#alert').setAttribute('aria-hidden', 'false'); }
+  }
+  r.settle += ((r.stage === 3 ? 1 : 0) - r.settle) * (1 - Math.exp(-dt * 2.5));
+  r.open = r.baseOpen * (1 - .15 * r.settle);
+  r.glitch *= Math.exp(-dt * 4);
+  r.acc += (r.stage === 1 ? 70 * r.g : r.stage === 2 ? 30 : 7) * dt;
+  while (r.acc >= 1) { r.acc--; if (r.g > .05) burstSparks(1); }
+  r.sparks.forEach(sp => { sp.life += dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= .985; sp.vy *= .985; });
+  r.sparks = r.sparks.filter(sp => sp.life < sp.max);
+}
+
+function drawRift(alpha) {
+  if (rift.stage < 1 || rift.g <= .004 || alpha <= .01) return;
+  const [cx, cy] = toScreen(S.rift.x, S.rift.y), s = cam.s, k = s / base, g = rift.g, op = rift.open;
+  const hot = hover === 'rift' || sel === 'rift', pulse = .8 + .2 * Math.sin(time * 3.1);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'lighter';
+
+  // ambient glow around the tear
+  const gr = rift.L * s * (.9 + .6 * op) * g, gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, gr);
+  gg.addColorStop(0, rgba([120, 235, 255], (.12 + .2 * op) * pulse * (hot ? 1.5 : 1))); gg.addColorStop(.5, rgba([190, 90, 255], .02 + .09 * op)); gg.addColorStop(1, 'rgba(150,80,255,0)');
+  ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, cy, gr, 0, TAU); ctx.fill();
+
+  // outline of the crack (centre line while it is closed, full polygon once it opens)
+  const pts = crackPts(g, 48), poly = new Path2D(), line = new Path2D(), bot = [];
+  pts.forEach((p, i) => {
+    const X = cx + p.x * s, Y = cy + p.y * s, w = riftW(p.u, g);
+    i ? line.lineTo(X, Y) : line.moveTo(X, Y);
+    const tx = cx + (p.x + p.nx * w) * s, ty = cy + (p.y + p.ny * w) * s;
+    i ? poly.lineTo(tx, ty) : poly.moveTo(tx, ty);
+    bot.push([cx + (p.x - p.nx * w) * s, cy + (p.y - p.ny * w) * s]);
+  });
+  for (let i = bot.length - 1; i >= 0; i--) poly.lineTo(bot[i][0], bot[i][1]);
+  poly.closePath();
+
+  // the other universe, seen through the tear
+  if (op > .03) {
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.clip(poly);
+    ctx.translate(cx, cy); ctx.rotate(rift.ang); ctx.scale(s, s);
+    const R0 = rift.L, bgG = ctx.createRadialGradient(0, 0, 0, 0, 0, R0);
+    bgG.addColorStop(0, 'rgba(70,150,235,1)'); bgG.addColorStop(.25, 'rgba(95,35,190,1)'); bgG.addColorStop(.6, 'rgba(24,8,78,1)'); bgG.addColorStop(1, 'rgba(6,2,26,1)');
+    ctx.fillStyle = bgG; ctx.fillRect(-R0 * 1.1, -70, R0 * 2.2, 140);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < 4; j++) {            // slow colour clouds
+      const ox = Math.cos(time * .4 + j * 1.7) * R0 * .55, oy = Math.sin(time * .55 + j * 2.3) * 22, cg = ctx.createRadialGradient(ox, oy, 0, ox, oy, R0 * .5);
+      cg.addColorStop(0, rgba(RIFT_COLS[j], .3)); cg.addColorStop(1, rgba(RIFT_COLS[j], 0));
+      ctx.fillStyle = cg; ctx.fillRect(-R0 * 1.1, -70, R0 * 2.2, 140);
+    }
+    const span = R0 * 2.2;
+    rift.stars.forEach(st => {               // stars of every colour streaming through
+      const x = ((st.x + time * st.v + R0 * 1.1) % span + span) % span - R0 * 1.1, y = st.y + Math.sin(time * st.f + st.ph) * st.amp, tw = .55 + .45 * Math.sin(time * 4 + st.ph * 3);
+      if (Math.abs(st.v) > 38) { ctx.strokeStyle = rgba(st.c, .5 * tw); ctx.lineWidth = st.r * .7; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - st.v * .22, y); ctx.stroke(); }
+      const sg = ctx.createRadialGradient(x, y, 0, x, y, st.r * 4);
+      sg.addColorStop(0, rgba(st.c, .95 * tw)); sg.addColorStop(.3, rgba(st.c, .35 * tw)); sg.addColorStop(1, rgba(st.c, 0));
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, st.r * 4, 0, TAU); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // glowing edges: magenta haze, cyan body, white-hot core
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const fl = (.8 + .2 * Math.sin(time * 23)) * (hot ? 1.35 : 1) * Math.min(1, g * 4), target = op > .03 ? poly : line;
+  [[18, [255, 90, 220], .16], [7, [120, 235, 255], .42], [2.2, [255, 255, 255], .95]].forEach(([w, c, a]) => {
+    ctx.lineWidth = w * k * (w > 10 ? 1 + .15 * pulse : 1); ctx.strokeStyle = rgba(c, a * fl); ctx.stroke(target);
+  });
+
+  // hairline cracks racing across the sky
+  rift.branches.forEach(b => {
+    const f = clamp((g - b.t0) / .5, 0, 1); if (f <= 0) return;
+    const n = b.pts.length - 1, upto = f * n, path = new Path2D();
+    path.moveTo(cx + b.pts[0][0] * s, cy + b.pts[0][1] * s);
+    for (let j = 1; j <= Math.ceil(upto); j++) { const t = Math.min(1, upto - (j - 1)), A = b.pts[j - 1], B = b.pts[j]; path.lineTo(cx + lerp(A[0], B[0], t) * s, cy + lerp(A[1], B[1], t) * s); }
+    [[7, [255, 90, 220], .12], [2.4, [120, 235, 255], .35], [.9, [255, 255, 255], .8]].forEach(([w, c, a]) => { ctx.lineWidth = w * k; ctx.strokeStyle = rgba(c, a * fl); ctx.stroke(path); });
+  });
+
+  // sparks flying out of the tear
+  rift.sparks.forEach(sp => {
+    const a = 1 - sp.life / sp.max, X = cx + sp.x * s, Y = cy + sp.y * s;
+    ctx.strokeStyle = rgba(sp.c, a); ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - sp.vx * .05 * s, Y - sp.vy * .05 * s); ctx.stroke();
+  });
+  ctx.restore();
+
+  // the two glaring tips while the crack is still spreading
+  if (g < .995) [-g, g].forEach(u => { const p = pathAt(u); drawStar(cx + p.x * s, cy + p.y * s, 7 * k, [200, 240, 255], alpha * .9, .8); });
+}
+
+function glitchSlices(a) {
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < 8; i++) {
+    const y = Math.floor(Math.random() * cv.height), h = Math.min(Math.floor(rnd(6, 46) * DPR), cv.height - y), dx = Math.floor((Math.random() - .5) * 120 * a * DPR);
+    ctx.drawImage(cv, 0, y, cv.width, h, dx, y, cv.width, h);
+  }
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,60,200,${.07 * a})`; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.restore();
+}
+
 /* ───────── update ───────── */
 let capTimer = 0;
 function setCaption(t) {
@@ -399,6 +580,9 @@ function update(dt) {
   if (revealAt >= 0) {
     [S.tcg, S.cosplay, S.pogo].forEach(s => { if (time >= revealAt + s.delay) s.appear = Math.min(1, s.appear + dt * .65); });
   }
+  // when every star is lit and the player is idle in the universe, the continuum cracks
+  if (rift.stage === 0 && state === 'universe' && !sel && revealAt >= 0 && time - revealAt > 6.5) startRift();
+  if (rift.stage >= 1) updateRift(dt);
   if (state !== 'intro') {
     nextShoot -= dt;
     if (nextShoot <= 0 && !reduceMotion) {
@@ -421,7 +605,9 @@ function draw() {
   const introBg = state === 'intro' ? (pulled && tween ? .08 + .92 * easeOut(tween.k) : .06) : 1;
   const pullK = state === 'intro' && pulled && tween ? tween.k : -1;       // 0..1 while the camera pulls back
   const warp = pullK >= 0 ? Math.pow(Math.sin(Math.PI * clamp(pullK * 1.12, 0, 1)), 1.4) : 0;
-  const shake = pullK >= 0 ? 3.2 * Math.pow(Math.sin(Math.PI * clamp(pullK * 1.4, 0, 1)), 2) : 0;
+  const pullShake = pullK >= 0 ? 3.2 * Math.pow(Math.sin(Math.PI * clamp(pullK * 1.4, 0, 1)), 2) : 0;
+  const riftShake = rift.stage === 1 ? clamp((rift.t - .5) / .4, 0, 1) * (1 - clamp((rift.t - 4.6) / .8, 0, 1)) * (1.6 + 4.5 * rift.g) : 0;
+  const shake = Math.max(pullShake, riftShake);
   ctx.save();
   if (shake > .05) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
 
@@ -471,6 +657,15 @@ function draw() {
 
   const sk = sizeK();
   const others = 1 - p * .88;
+
+  // the sky darkens while the continuum breaks, then the rift itself
+  if (rift.stage === 1 || rift.stage === 2) { ctx.fillStyle = `rgba(4,0,18,${.38 * clamp(rift.t / 1.2, 0, 1)})`; ctx.fillRect(-12, -12, W + 24, H + 24); }
+  drawRift(others);
+  if (rift.stage === 3 && others > .5) {
+    const [cx, cy] = toScreen(S.rift.x, S.rift.y), e = rift.L * .6 * cam.s, dx = Math.cos(rift.ang) * e, dy = Math.sin(rift.ang) * e;
+    hits.push({ id: 'rift', x: cx - dx, y: cy - dy, x2: cx + dx, y2: cy + dy, r: Math.max(30, 40 * cam.s) });
+    label(S.rift.name, S.rift.sub, cx, cy + 112 * cam.s + 14, others, hover === 'rift' || sel === 'rift', S.rift.col);
+  }
 
   // constellation lines + kids
   if (p > .02) {
@@ -555,6 +750,7 @@ function draw() {
   });
 
   ctx.restore();   // end camera shake
+  if (rift.glitch > .06) glitchSlices(rift.glitch);
 
   // ignition flash
   if (flash > .01) {
@@ -611,8 +807,8 @@ function burst(x, y, col) {
 function select(id, sx, sy) {
   const col = (S[id] || KID[id]).col;
   burst(sx, sy, col);
-  sel = id; openCard(id); $('#hint').classList.remove('show');
-  if (state === 'universe') { const t = camTarget(S[id], base * 1.7, true); flyTo(t.x, t.y, t.s, 1.7); }
+  sel = id; if (id === 'rift') INFO.rift = riftInfo(); openCard(id); $('#hint').classList.remove('show');
+  if (state === 'universe') { const t = camTarget(S[id], base * (id === 'rift' ? 1.4 : 1.7), true); flyTo(t.x, t.y, t.s, 1.7); }
   else if (state === 'cluster') { const t = camTarget(S[active], clusterS * .97, true); flyTo(t.x, t.y, t.s, 1.3); }
 }
 
@@ -645,7 +841,15 @@ function leaveCluster() {
 
 function pick(x, y) {
   let best = null, bd = 1e9;
-  hits.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { best = h; bd = d; } });
+  hits.forEach(h => {
+    let d;
+    if (h.x2 === undefined) d = Math.hypot(h.x - x, h.y - y);                      // round target
+    else {                                                                          // capsule target (the long rift)
+      const vx = h.x2 - h.x, vy = h.y2 - h.y, t = clamp(((x - h.x) * vx + (y - h.y) * vy) / (vx * vx + vy * vy), 0, 1);
+      d = Math.hypot(h.x + vx * t - x, h.y + vy * t - y);
+    }
+    if (d < h.r && d < bd) { best = h; bd = d; }
+  });
   return best;
 }
 
@@ -658,7 +862,7 @@ function activate(id, x, y) {
 
 let down = null;
 cv.addEventListener('pointerdown', e => {
-  if (state === 'intro') return;
+  if (state === 'intro' || state === 'cutscene') return;
   down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
   cv.setPointerCapture(e.pointerId);
 });
@@ -687,17 +891,19 @@ $('#lightbox').addEventListener('click', closeLightbox);
 $('#back').addEventListener('click', leaveCluster);
 $('#skip').addEventListener('click', skipIntro);
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if ($('#lightbox').classList.contains('open')) closeLightbox(); else if (sel) deselect(); else if (state === 'cluster') leaveCluster(); }
+  if (e.key === 'Escape') { if ($('#lightbox').classList.contains('open')) closeLightbox(); else if (state === 'cutscene') endCutscene(); else if (sel) deselect(); else if (state === 'cluster') leaveCluster(); }
   else if (e.key === ' ' || e.key === 'Enter') { if (state === 'intro') skipIntro(); }
 });
+$('#alertGo').addEventListener('click', endCutscene);
+$('#alertTickets').href = TICKETS; $('#alertPost').href = EVENT_POST;
 addEventListener('resize', resize);
 
 // keyboard / screen-reader access
 (function buildSR() {
   const ul = $('#sr');
-  [['yume', 'Yume constellation'], ['tcg', 'TCG constellation'], ['cosplay', 'Cosplay Guild'], ['pogo', 'Pokémon GO Digos']].forEach(([id, n]) => {
+  [['yume', 'Yume constellation'], ['tcg', 'TCG constellation'], ['cosplay', 'Cosplay Guild'], ['pogo', 'Pokémon GO Digos'], ['rift', 'Upcoming event: the space rift']].forEach(([id, n]) => {
     const li = document.createElement('li'), b = document.createElement('button'); b.textContent = n;
-    b.addEventListener('click', () => { if (state === 'intro') return; const s = S[id]; const [x, y] = toScreen(s.x, s.y); if (state === 'universe') activate(id, x, y); });
+    b.addEventListener('click', () => { if (state === 'intro' || (id === 'rift' && rift.stage < 3)) return; const s = S[id]; const [x, y] = toScreen(s.x, s.y); if (state === 'universe') activate(id, x, y); });
     li.appendChild(b); ul.appendChild(li);
   });
 })();
