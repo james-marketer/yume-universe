@@ -252,15 +252,10 @@ function drawStar(x, y, rp, col, a, spike = 1) {
 // orbiting motes and a white-hot core. Brighter and richer than every other star on purpose.
 const MOTES = Array.from({ length: 16 }, (_, i) => ({ r: 3.2 + (i % 8) * .62 + Math.random() * .3, sp: (.16 + Math.random() * .22) * (i % 2 ? 1 : -1), ph: Math.random() * TAU, sz: .5 + Math.random() * .9 }));
 const DISK = [[255, 246, 210], [255, 204, 120], [255, 140, 170], [150, 150, 255]];
-// Yume's signature: it creeps up from a barely-there ember, flickering faster and faster, swells to a huge blaze,
-// holds, then sinks back into the dark and starts again. No other star behaves like this.
-const FLICKER_T = 11;
+// After the intro's burst of light the home star cools over ~4 seconds and then stays calm: steady, softer, no flicker.
 function yumeFlicker() {
-  const ph = (((time - Math.max(0, revealAt)) / FLICKER_T) + .75) % 1;        // starts in the blaze right after the intro
-  const k = ph < .72 ? Math.pow(ph / .72, 2.2) : ph < .86 ? 1 : 1 - Math.pow((ph - .86) / .14, .7);
-  const n = (Math.sin(time * 7.3) + Math.sin(time * 12.9 + 1.3) + Math.sin(time * 21.7 + 2.1)) / 3;   // jittery -1..1
-  const stutter = clamp(.62 + .38 * Math.sin(time * (6 + 22 * k)) * (.6 + .4 * n) + .25 * Math.max(0, n) * k, .15 + .45 * k, 1);
-  return { k, a: clamp((.12 + .88 * k) * stutter, .06, 1) };
+  const settle = easeIO(clamp((time - Math.max(0, revealAt)) / 4, 0, 1));
+  return { k: lerp(1, .3, settle), a: lerp(1, .6, settle) + .012 * Math.sin(time * 1.1) * settle };   // only a barely visible breath
 }
 function drawYume(x, y, rp, a, hot) {
   if (a <= .003) return;
